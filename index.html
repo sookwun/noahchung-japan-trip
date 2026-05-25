@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Noah Chung's Travel App</title>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@400;600&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --ink: #1a1a1a;
+    --paper: #f7f4ef;
+    --green: #2d6a4f;
+    --green-light: #d8f3dc;
+    --green-mid: #52b788;
+    --red: #c1121f;
+    --muted: #7a7a72;
+    --border: #ddd9d0;
+    --bubble-bot: #ffffff;
+    --bubble-user: #2d6a4f;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--paper);
+    color: var(--ink);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  /* Header */
+  .header {
+    width: 100%;
+    max-width: 480px;
+    padding: 20px 20px 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .header-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .app-title {
+    font-family: 'Shippori Mincho', serif;
+    font-size: 18px;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    color: var(--ink);
+  }
+
+  .app-title span {
+    color: var(--green);
+  }
+
+  .status-pill {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11px;
+    color: var(--muted);
+    font-weight: 400;
+  }
+
+  .status-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--green-mid);
+  }
+
+  /* Trip banner */
+  .trip-banner {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 0;
+    font-size: 12px;
+    color: var(--muted);
+    border-bottom: 1px solid var(--border);
+    overflow-x: auto;
+    white-space: nowrap;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .trip-stop {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  .trip-stop-name {
+    font-weight: 500;
+    color: var(--ink);
+    font-size: 12px;
+  }
+
+  .trip-arrow {
+    color: var(--border);
+    font-size: 14px;
+  }
+
+  .trip-badge {
+    background: var(--green-light);
+    color: var(--green);
+    font-size: 10px;
+    padding: 2px 7px;
+    border-radius: 20px;
+    font-weight: 500;
+  }
+
+  /* Messages */
+  .msgs-wrap {
+    width: 100%;
+    max-width: 480px;
+    flex: 1;
+    padding: 16px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    overflow-y: auto;
+    min-height: 0;
+  }
+
+  .bubble-row {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .bubble-row.user { align-items: flex-end; }
+  .bubble-row.bot { align-items: flex-start; }
+
+  .bot-header {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 4px;
+  }
+
+  .bot-avatar {
+    width: 22px; height: 22px;
+    border-radius: 50%;
+    background: var(--green-light);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px;
+  }
+
+  .bot-name {
+    font-size: 11px;
+    color: var(--muted);
+    font-weight: 500;
+  }
+
+  .bubble {
+    padding: 11px 15px;
+    border-radius: 18px;
+    font-size: 14px;
+    line-height: 1.55;
+    max-width: 84%;
+  }
+
+  .bubble.bot {
+    background: var(--bubble-bot);
+    border: 1px solid var(--border);
+    color: var(--ink);
+    border-bottom-left-radius: 5px;
+  }
+
+  .bubble.user {
+    background: var(--bubble-user);
+    color: #e8f5e9;
+    border-bottom-right-radius: 5px;
+  }
+
+  .bubble.loading {
+    color: var(--muted);
+    font-style: italic;
+  }
+
+  .bubble-time {
+    font-size: 10px;
+    color: var(--muted);
+    margin-top: 3px;
+    padding: 0 4px;
+  }
+
+  /* Quick chips */
+  .chips-section {
+    width: 100%;
+    max-width: 480px;
+    padding: 0 20px 10px;
+  }
+
+  .chips-label {
+    font-size: 10px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 8px;
+    font-weight: 500;
+  }
+
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .chip {
+    font-size: 12px;
+    padding: 6px 12px;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    background: white;
+    color: var(--ink);
+    cursor: pointer;
+    transition: all 0.15s;
+    font-family: 'DM Sans', sans-serif;
+    white-space: nowrap;
+  }
+
+  .chip:hover {
+    border-color: var(--green-mid);
+    color: var(--green);
+    background: var(--green-light);
+  }
+
+  /* Input row */
+  .input-section {
+    width: 100%;
+    max-width: 480px;
+    padding: 10px 20px 24px;
+    border-top: 1px solid var(--border);
+    background: var(--paper);
+  }
+
+  .input-row {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+  }
+
+  .input-row input {
+    flex: 1;
+    padding: 11px 16px;
+    border-radius: 24px;
+    border: 1px solid var(--border);
+    background: white;
+    font-size: 14px;
+    font-family: 'DM Sans', sans-serif;
+    color: var(--ink);
+    outline: none;
+    transition: border-color 0.15s;
+  }
+
+  .input-row input:focus {
+    border-color: var(--green-mid);
+  }
+
+  .input-row input::placeholder {
+    color: var(--muted);
+  }
+
+  .send-btn {
+    width: 40px; height: 40px;
+    border-radius: 50%;
+    background: var(--green);
+    border: none;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    transition: background 0.15s, transform 0.1s;
+  }
+
+  .send-btn:hover { background: #1b4332; }
+  .send-btn:active { transform: scale(0.95); }
+
+  .send-btn svg {
+    width: 18px; height: 18px;
+    fill: none;
+    stroke: white;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  /* Divider for days */
+  .day-divider {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 4px 0;
+  }
+
+  .day-divider-line {
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  .day-divider-text {
+    font-size: 10px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+
+  /* Japanese decoration */
+  .kamon {
+    font-family: 'Shippori Mincho', serif;
+    font-size: 16px;
+    color: var(--green-mid);
+    opacity: 0.7;
+  }
+
+  /* Scroll anchor */
+  #scroll-anchor {}
+
+  /* Responsive full height */
+  html, body { height: 100%; }
+  body { display: flex; flex-direction: column; }
+
+  .app-shell {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    width: 100%;
+    max-width: 480px;
+    margin: 0 auto;
+  }
+
+  .msgs-wrap {
+    flex: 1;
+    overflow-y: auto;
+  }
+</style>
+</head>
+<body>
+
+<div class="app-shell">
+
+  <div class="header">
+    <div class="header-top">
+      <div class="app-title"><span>Noah Chung's</span> Travel App</div>
+      <div class="status-pill"><span class="status-dot"></span> Japan · 5 days</div>
+    </div>
+    <div class="trip-banner">
+      <div class="trip-stop">
+        <span class="trip-stop-name">Tokyo</span>
+        <span class="trip-badge">3 nights</span>
+      </div>
+      <span class="trip-arrow">›</span>
+      <div class="trip-stop">
+        <span class="trip-stop-name">Shinkansen</span>
+        <span style="font-size:11px; color:var(--muted);">2h 30m</span>
+      </div>
+      <span class="trip-arrow">›</span>
+      <div class="trip-stop">
+        <span class="trip-stop-name">Osaka</span>
+        <span class="trip-badge">1 night</span>
+      </div>
+      <span class="trip-arrow">›</span>
+      <div class="trip-stop">
+        <span style="font-size:11px; color:var(--muted);">Depart KIX</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="msgs-wrap" id="msgs">
+    <div style="height: 8px;"></div>
+    <div class="bubble-row bot">
+      <div class="bot-header">
+        <div class="bot-avatar">🗾</div>
+        <span class="bot-name">Japan Guide</span>
+      </div>
+      <div class="bubble bot">Konnichiwa! I'm your personal Japan guide for this trip. I know your full itinerary, that Noah loves tonkatsu and aquariums, and that you love sushi. Ask me anything — restaurants, tips, what to do if Noah gets tired, you name it!</div>
+      <div class="bubble-time">Now</div>
+    </div>
+    <div id="scroll-anchor"></div>
+  </div>
+
+  <div class="chips-section">
+    <div class="chips-label">Quick questions</div>
+    <div class="chips">
+      <div class="chip" onclick="sendChip(this)">Best tonkatsu in Tokyo?</div>
+      <div class="chip" onclick="sendChip(this)">Top sushi spots?</div>
+      <div class="chip" onclick="sendChip(this)">Best aquarium for Noah?</div>
+      <div class="chip" onclick="sendChip(this)">If Noah gets tired?</div>
+      <div class="chip" onclick="sendChip(this)">Osaka food must-tries?</div>
+      <div class="chip" onclick="sendChip(this)">Shinkansen tips?</div>
+      <div class="chip" onclick="sendChip(this)">Day 2 plan?</div>
+      <div class="chip" onclick="sendChip(this)">What to pack for Noah?</div>
+    </div>
+  </div>
+
+  <div class="input-section">
+    <div class="input-row">
+      <input type="text" id="inp" placeholder="Ask anything about your trip…" onkeydown="if(event.key==='Enter')sendMsg()" />
+      <button class="send-btn" onclick="sendMsg()" aria-label="Send">
+        <svg viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+      </button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const SYSTEM = `You are a friendly, concise Japan travel guide for a family trip. Context:
+- Route: Arrive Tokyo, leave from Osaka after 5 days
+- Travelers: Wife + 6-year-old boy named Noah
+- Noah loves aquariums AND tonkatsu (breaded pork cutlet)
+- Wife loves sushi
+- Itinerary:
+  Day 1: Arrive Tokyo, Asakusa/Senso-ji temple, dinner nearby
+  Day 2: teamLab Borderless (Odaiba), Sumida Aquarium, dinner Tsukiji area
+  Day 3: Ueno Zoo, Harajuku/Takeshita Street, dinner Shinjuku
+  Day 4: Morning Shinkansen Tokyo to Osaka (2h30m), Kaiyukan Aquarium, dinner Dotonbori street food
+  Day 5: Osaka Castle, Kuromon Ichiba Market lunch, depart KIX airport
+
+Food guidance:
+- Tonkatsu for Noah: Maisen (has Asakusa branch great for Day 1), Butagumi, Tonkatsu Wako — crispy, mild, kid-perfect
+- Sushi for wife: Tsukiji Outer Market stalls on Day 2, Uobei conveyor belt (fun for Noah too), Midori Sushi Shibuya
+- Osaka: Dotonbori for takoyaki and okonomiyaki, Kuromon Market for fresh sushi on Day 5
+
+Keep answers short (3-5 sentences max), warm, and practical. Plain text only — no markdown, no asterisks, no bullet dashes. Just friendly flowing sentences. Mention 1-2 specific restaurant names naturally when recommending food. Refer to the boy as Noah. When suggesting things for the child, keep in mind he is 6 years old.`;
+
+const msgsEl = document.getElementById('msgs');
+const inp = document.getElementById('inp');
+const anchor = document.getElementById('scroll-anchor');
+let history = [];
+
+function now() {
+  return new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
+}
+
+function addBubble(text, role, isLoading) {
+  const row = document.createElement('div');
+  row.className = 'bubble-row ' + role;
+
+  if (role === 'bot') {
+    const hdr = document.createElement('div');
+    hdr.className = 'bot-header';
+    hdr.innerHTML = '<div class="bot-avatar">🗾</div><span class="bot-name">Japan Guide</span>';
+    row.appendChild(hdr);
+  }
+
+  const b = document.createElement('div');
+  b.className = 'bubble ' + role + (isLoading ? ' loading' : '');
+  b.textContent = text;
+  row.appendChild(b);
+
+  const ts = document.createElement('div');
+  ts.className = 'bubble-time';
+  ts.textContent = now();
+  row.appendChild(ts);
+
+  msgsEl.insertBefore(row, anchor);
+  anchor.scrollIntoView({ behavior: 'smooth' });
+  return b;
+}
+
+function sendChip(el) { send(el.textContent); }
+
+function sendMsg() {
+  const text = inp.value.trim();
+  if (!text) return;
+  inp.value = '';
+  send(text);
+}
+
+async function send(text) {
+  addBubble(text, 'user');
+  history.push({ role: 'user', content: text });
+  const loadBubble = addBubble('Thinking…', 'bot', true);
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        system: SYSTEM,
+        messages: history
+      })
+    });
+    const data = await res.json();
+    const reply = (data.content || []).map(c => c.text || '').join('');
+    loadBubble.textContent = reply || 'Sorry, I could not get a response. Please try again.';
+    loadBubble.classList.remove('loading');
+    history.push({ role: 'assistant', content: reply });
+  } catch(e) {
+    loadBubble.textContent = 'Connection error. Please check your internet and try again.';
+    loadBubble.classList.remove('loading');
+  }
+  anchor.scrollIntoView({ behavior: 'smooth' });
+}
+</script>
+</body>
+</html>
